@@ -58,7 +58,11 @@ export function useMobileNativeChatOrcaCommands(input: {
   const catalog = useMemo<MobileComposerStructuredCatalog | undefined>(
     () =>
       baseCatalog && !editing
-        ? { ...baseCatalog, fork: forkOffered, accountUsage: accountUsage !== null }
+        ? {
+            ...baseCatalog,
+            fork: forkOffered,
+            accountUsage: accountUsage?.kind === 'nca' ? 'nca' : accountUsage !== null
+          }
         : baseCatalog,
     [accountUsage, baseCatalog, editing, forkOffered]
   )
@@ -95,6 +99,11 @@ export function useMobileNativeChatOrcaCommands(input: {
     const rest = match[2]?.trim() ?? ''
     if (isMobileDesktopOnlyCommand(command, catalog)) {
       return notice(mobileDesktopOnlyCommandNotice(translate))
+    }
+    if (command === 'usage' && !rest && !accountUsage && agent === 'nca') {
+      return notice(
+        translate('session.writeNotice.notAvailable', "This isn't available in this chat.")
+      )
     }
     if (command === 'usage' && accountUsage && !rest) {
       setUsageOpenFor(accountUsage)

@@ -285,7 +285,7 @@ export function useMobileStructuredAgentSession(
     ),
     threadGoal: goal.threadGoal,
     mcpPanel: mcp.mcpPanel,
-    accountUsage: useMobileStructuredAccountUsage(args, accountUsageReported),
+    accountUsage: useMobileStructuredAccountUsage(args, accountUsageReported, effectiveAgent),
     usageLimit: useMobileNativeChatUsageLimit(args, state, {
       busy: busy || sendsOut.sending(),
       send: rewindState.sendWithOutcome

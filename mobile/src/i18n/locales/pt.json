@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · Uso",
+      "agentPlan": "AP · Plano de agente",
+      "teamPlan": "TP · Plano de equipe",
+      "subscription": "Período de assinatura",
+      "today": "Hoje",
+      "week": "Esta semana",
+      "month": "Este mês",
+      "period": "Período atual",
+      "tokensUsed": "Tokens usados",
+      "tokenAmount": "{{amount}} tokens",
+      "signIn": "Entre no NCA neste computador",
+      "unavailable": "Uso indisponível"
+    },
     "screen": {
       "agentLogin": "Usar o login do próprio agente",
       "connecting": "Conectando ao host…",
@@ -2446,6 +2460,7 @@
         "description": "Mostrar a conta e o uso deste chat",
         "sharedAccount": "Conta compartilhada atual",
         "failed": "Não foi possível carregar o uso de {{provider}}.",
+        "ncaDescription": "Mostrar o uso da conta atual do NCA neste computador",
         "codexVersion": "Esta versão do Codex não informa o uso. Atualize o Codex.",
         "apiKeyAuth": "O uso do Codex não está disponível com uma chave de API. Faça login no Codex com uma conta ChatGPT para visualizar o uso.",
         "title": "Uso de {{provider}}",

@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · Kullanım",
+      "agentPlan": "AP · Ajan planı",
+      "teamPlan": "TP · Ekip planı",
+      "subscription": "Abonelik dönemi",
+      "today": "Bugün",
+      "week": "Bu hafta",
+      "month": "Bu ay",
+      "period": "Geçerli dönem",
+      "tokensUsed": "Kullanılan tokenler",
+      "tokenAmount": "{{amount}} token",
+      "signIn": "Bu bilgisayarda NCA oturumu açın",
+      "unavailable": "Kullanıma ulaşılamıyor"
+    },
     "screen": {
       "agentLogin": "Ajanın kendi oturum açma bilgilerini kullan",
       "connecting": "Sunucuya bağlanılıyor…",
@@ -2385,6 +2399,7 @@
         "description": "Bu sohbetin hesabını ve kullanımını göster",
         "sharedAccount": "Geçerli ortak hesap",
         "failed": "{{provider}} kullanımı yüklenemedi.",
+        "ncaDescription": "Bu bilgisayardaki geçerli NCA hesabının kullanımını göster",
         "codexVersion": "Bu Codex sürümü kullanım bilgilerini bildirmiyor. Codex’i güncelleyin.",
         "apiKeyAuth": "API anahtarıyla Codex kullanım bilgileri görüntülenemez. Kullanım bilgilerini görmek için Codex’te bir ChatGPT hesabıyla oturum açın.",
         "title": "{{provider}} kullanımı",

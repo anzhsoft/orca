@@ -538,6 +538,20 @@
     }
   },
   "accounts": {
+    "nca": {
+      "used": "NCA · Used",
+      "agentPlan": "AP · Agent Plan",
+      "teamPlan": "TP · Team Plan",
+      "subscription": "Subscription period",
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "period": "Current period",
+      "tokensUsed": "Tokens used",
+      "tokenAmount": "{{amount}} tokens",
+      "signIn": "Sign in to NCA on this computer",
+      "unavailable": "Usage unavailable"
+    },
     "screen": {
       "invalidSnapshot": "Invalid accounts snapshot from host",
       "hostNotFound": "Host not found",
@@ -2160,6 +2174,7 @@
         "description": "Show account and usage for this chat",
         "sharedAccount": "Current shared account",
         "failed": "{{provider}} usage couldn't be loaded.",
+        "ncaDescription": "Show usage for the current NCA account on this computer",
         "codexVersion": "This Codex version doesn’t report usage. Update Codex.",
         "apiKeyAuth": "Codex usage isn’t available with an API key. Sign in to Codex with a ChatGPT account to view usage.",
         "title": "{{provider}} usage",

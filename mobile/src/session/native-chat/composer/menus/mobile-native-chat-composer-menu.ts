@@ -48,7 +48,7 @@ export type MobileComposerStructuredCatalog = {
   /** `/fork` forks the chat, and `/side` and `/btw` are Orca's, as on desktop. */
   fork?: boolean
   /** `/usage` opens the chat's account usage. */
-  accountUsage?: boolean
+  accountUsage?: boolean | 'nca'
 }
 
 export type MobileComposerCatalog = {
@@ -121,10 +121,16 @@ function withMobileOrcaCommands(
     resume: desktopOnly,
     ...(structured.accountUsage
       ? {
-          usage: t(
-            'components.native-chat.usage.description',
-            'Show account and usage for this chat'
-          )
+          usage:
+            structured.accountUsage === 'nca'
+              ? t(
+                  'components.native-chat.usage.ncaDescription',
+                  'Show usage for the current NCA account on this computer'
+                )
+              : t(
+                  'components.native-chat.usage.description',
+                  'Show account and usage for this chat'
+                )
         }
       : {}),
     ...(structured.fork

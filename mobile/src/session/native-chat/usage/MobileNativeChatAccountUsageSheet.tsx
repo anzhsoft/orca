@@ -8,6 +8,8 @@ import { SheetHeader } from '../../../components/nav-bar/SheetHeader'
 import { RotateCw } from 'lucide-react-native'
 import { SheetSecondaryButton } from '../../../components/sheets/SheetSecondaryButton'
 import { ProviderUsageWindows } from '../../../accounts/ProviderUsageWindows'
+import { NcaUsageSection } from '../../../accounts/usage/NcaUsageSection'
+import { useMobileNcaUsage } from '../../../accounts/usage/use-mobile-nca-usage'
 import { UsageStatusNote } from '../../../accounts/usage/UsageStatusNote'
 import { useNow } from '../../../hooks/use-now'
 import type { Translate } from '../../../i18n/mobile-i18n'
@@ -51,12 +53,65 @@ export function MobileNativeChatAccountUsageSheet({
 }): React.JSX.Element {
   return (
     <BottomDrawer visible={open} onClose={onClose}>
-      <AccountUsageBody
-        provider={getProviderDisplayName(agent ?? 'codex')}
-        usage={usage}
+      {usage.kind === 'nca' ? (
+        <NcaAccountUsageBody usage={usage} open={open} onClose={onClose} />
+      ) : (
+        <AccountUsageBody
+          provider={getProviderDisplayName(agent ?? 'codex')}
+          usage={usage}
+          onClose={onClose}
+        />
+      )}
+    </BottomDrawer>
+  )
+}
+
+function NcaAccountUsageBody({
+  usage,
+  open,
+  onClose
+}: {
+  usage: Extract<MobileStructuredAccountUsage, { kind: 'nca' }>
+  open: boolean
+  onClose: () => void
+}): React.JSX.Element {
+  const t = useMobileTranslation()
+  const styles = useThemedStyles(stylesSheet)
+  const colors = useMobileColors()
+  const { snapshot, loaded, refresh } = useMobileNcaUsage(usage.hostId, usage.client, open)
+  const provider = 'NCA'
+  return (
+    <>
+      <SheetHeader
+        title={t('components.native-chat.usage.title', '{{provider}} usage', { provider })}
         onClose={onClose}
       />
-    </BottomDrawer>
+      <View style={styles.body}>
+        {!loaded ? (
+          <View style={styles.loading}>
+            <ActivityIndicator size="small" color={colors.textMuted} />
+            <Text style={styles.muted}>
+              {t('components.native-chat.usage.loading', 'Loading {{provider}} usage…', {
+                provider
+              })}
+            </Text>
+          </View>
+        ) : snapshot ? (
+          <NcaUsageSection snapshot={snapshot} first />
+        ) : (
+          <Text style={styles.message}>
+            {t('session.writeNotice.notAvailable', "This isn't available in this chat.")}
+          </Text>
+        )}
+      </View>
+      {loaded && snapshot?.status !== 'ok' ? (
+        <SheetSecondaryButton
+          icon={RotateCw}
+          label={t('components.native-chat.usage.retry', 'Try again')}
+          onPress={() => void refresh()}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -67,7 +122,7 @@ function AccountUsageBody({
   onClose
 }: {
   provider: string
-  usage: MobileStructuredAccountUsage
+  usage: Exclude<MobileStructuredAccountUsage, { kind: 'nca' }>
   onClose: () => void
 }): React.JSX.Element {
   const colors = useMobileColors()

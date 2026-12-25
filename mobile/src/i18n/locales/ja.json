@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · 使用量",
+      "agentPlan": "AP · Agentプラン",
+      "teamPlan": "TP · チームプラン",
+      "subscription": "サブスクリプション期間",
+      "today": "今日",
+      "week": "今週",
+      "month": "今月",
+      "period": "現在の期間",
+      "tokensUsed": "使用済みトークン",
+      "tokenAmount": "{{amount}} トークン",
+      "signIn": "このコンピュータで NCA にサインインしてください",
+      "unavailable": "使用量を取得できません"
+    },
     "screen": {
       "agentLogin": "Agent 自体のログイン情報を使用",
       "connecting": "ホストに接続中…",
@@ -2403,6 +2417,7 @@
         "description": "このチャットのアカウントと使用量を表示",
         "sharedAccount": "現在の共有アカウント",
         "failed": "{{provider}} の使用量を読み込めませんでした。",
+        "ncaDescription": "このコンピュータの現在の NCA アカウントの使用量を表示",
         "codexVersion": "このバージョンの Codex は使用量を報告しません。Codex を更新してください。",
         "apiKeyAuth": "APIキーでは Codex の使用量を確認できません。使用量を表示するには、ChatGPT アカウントで Codex にサインインしてください。",
         "title": "{{provider}} の使用量",

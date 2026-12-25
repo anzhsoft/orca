@@ -29,6 +29,8 @@ import {
 } from './usage/usage-selectors'
 import { getProviderDisplayName } from '../../../src/shared/agent-usage/display/usage-provider-windows'
 import { ProviderUsageWindows } from './ProviderUsageWindows'
+import { NcaUsageSection } from './usage/NcaUsageSection'
+import { useMobileNcaUsage } from './usage/use-mobile-nca-usage'
 import {
   getActiveCodexAccountIdForRateLimitTarget,
   getCodexResetCreditSummary
@@ -82,6 +84,11 @@ export function MobileAccountsScreen() {
   const [notice, setNotice] = useState<AccountsNotice | null>(null)
   const { message: toastMessage, showToast } = useTransientToast()
 
+  const { snapshot: nca, refresh: refreshNca } = useMobileNcaUsage(
+    hostId,
+    client,
+    clockEnabled && connState === 'connected'
+  )
   const accounts = useMobileAccountsSnapshot({
     hostId,
     client,
@@ -92,8 +99,8 @@ export function MobileAccountsScreen() {
   const [providerAccountsReload, setProviderAccountsReload] = useState(0)
   const refresh = useCallback(async () => {
     setProviderAccountsReload((value) => value + 1)
-    await accounts.refresh()
-  }, [accounts.refresh])
+    await Promise.all([accounts.refresh(), refreshNca()])
+  }, [accounts.refresh, refreshNca])
   const error = accounts.error ?? hostError
   // Stored accounts stay up while connecting or offline; re-pair and a failed read on a live connection say so instead.
   const showsAccounts =
@@ -216,7 +223,7 @@ export function MobileAccountsScreen() {
         <SectionHeader
           title={getProviderDisplayName(provider)}
           icon={<Icon size={14} />}
-          first={provider === 'claude'}
+          first={provider === 'claude' && !nca}
         />
         <ListGroup>
           {/* A blocked row drops its press instead of dimming, so the picked one keeps full contrast. */}
@@ -345,6 +352,7 @@ export function MobileAccountsScreen() {
           { paddingBottom: insets.bottom + spacing.xl }
         ]}
       >
+        {nca ? <NcaUsageSection snapshot={nca} first /> : null}
         {!showsAccounts ? (
           <MobileAccountsLoadState
             connState={connState}

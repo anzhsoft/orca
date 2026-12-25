@@ -1,5 +1,6 @@
 import { usageLimitedAgents } from '../../../agent-session/installation/manual-switch-limited-agents'
 import { defineMethod, type RpcContext, notShared } from '../../core'
+import { NCA_USAGE_METHOD } from './nca-usage-method'
 import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
 import { DATA_ACCOUNT_METHODS } from './data-account-methods'
@@ -169,6 +170,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     }
   }),
   ...DATA_ACCOUNT_METHODS,
+  NCA_USAGE_METHOD,
   defineMethod({
     name: 'accounts.list',
     ...notShared('workspace'),
@@ -297,8 +299,9 @@ const ACCOUNT_METHOD_DEFINITIONS = [
   })
 ]
 
-// The desktop's launch-env push and unsubscribes never touch the account services.
+// These methods do not depend on the host's managed account services.
 const ACCOUNT_SERVICE_FREE_METHODS: ReadonlySet<string> = new Set([
+  'accounts.ncaUsage',
   'accounts.setHostLaunchEnv',
   'accounts.unsubscribe'
 ])

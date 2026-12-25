@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · Consommation",
+      "agentPlan": "AP · Forfait agent",
+      "teamPlan": "TP · Forfait équipe",
+      "subscription": "Période d’abonnement",
+      "today": "Aujourd’hui",
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "period": "Période en cours",
+      "tokensUsed": "Jetons utilisés",
+      "tokenAmount": "{{amount}} jetons",
+      "signIn": "Connectez-vous à NCA sur cet ordinateur",
+      "unavailable": "Consommation indisponible"
+    },
     "screen": {
       "agentLogin": "Utiliser l'authentification de l'agent",
       "connecting": "Connexion à l'hôte…",
@@ -2471,6 +2485,7 @@
         "description": "Afficher le compte et l’utilisation de cette discussion",
         "sharedAccount": "Compte partagé actuel",
         "failed": "Impossible de charger l’utilisation de {{provider}}.",
+        "ncaDescription": "Afficher la consommation du compte NCA actuel sur cet ordinateur",
         "codexVersion": "Cette version de Codex ne communique pas l'utilisation. Mettez Codex à jour.",
         "apiKeyAuth": "L'utilisation de Codex n'est pas disponible avec une clé API. Connectez-vous à Codex avec un compte ChatGPT pour la consulter.",
         "title": "Utilisation de {{provider}}",

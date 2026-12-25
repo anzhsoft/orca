@@ -30,6 +30,26 @@ export function handleMockAccountRequest(
 ): boolean {
   try {
     switch (request.method) {
+      case 'accounts.ncaUsage':
+        respond(
+          success(request.id, {
+            ncaUsage: {
+              status: 'ok',
+              updatedAt: Date.now(),
+              amounts: [
+                {
+                  plan: 'AP',
+                  unit: 'quota',
+                  currency: 'USD',
+                  period: 'subscribe_window',
+                  amount: 12.34
+                },
+                { plan: 'TP', unit: 'quota', currency: 'CNY', period: 'day', amount: 56.78 }
+              ]
+            }
+          })
+        )
+        return true
       case 'accounts.list':
         respond(success(request.id, createMockAccountsSnapshot()))
         return true

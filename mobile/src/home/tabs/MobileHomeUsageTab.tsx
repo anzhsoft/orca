@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Animated as ScrollAnimated, Pressable, Text, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { ProviderBalanceRows } from '../../accounts/usage/ProviderBalanceRows'
+import { NcaUsageSection } from '../../accounts/usage/NcaUsageSection'
+import { useMobileNcaUsage } from '../../accounts/usage/use-mobile-nca-usage'
 import { UsageStatusNote } from '../../accounts/usage/UsageStatusNote'
 import { hasRenderableUsage } from '../../accounts/usage/usage-selectors'
 import { resolveUsageWindowRows } from '../../accounts/usage/usage-window-rows'
@@ -81,6 +83,11 @@ export function MobileHomeUsageTab(props: {
   })
   const { client } = useHostClient(host?.id, { passive: true })
   const connected = host != null && props.hostStates[host.id] === 'connected'
+  const { snapshot: nca, refresh: refreshNca } = useMobileNcaUsage(
+    host?.id,
+    client,
+    connected && props.active !== false
+  )
   const [refreshingHostId, setRefreshingHostId] = useState<string | null>(null)
   const refreshing = host != null && refreshingHostId === host.id
   const snapshot = host ? (props.accountsByHost[host.id] ?? null) : null
@@ -97,13 +104,16 @@ export function MobileHomeUsageTab(props: {
             hasRenderableUsage(snapshot, provider)
           )
         : []
-      await client.sendRequest('accounts.list', { refreshUsage: true, displayedAccounts })
+      await Promise.all([
+        client.sendRequest('accounts.list', { refreshUsage: true, displayedAccounts }),
+        refreshNca()
+      ])
     } catch {
       // A failed refresh leaves the streamed usage on screen.
     } finally {
       setRefreshingHostId((current) => (current === host.id ? null : current))
     }
-  }, [client, host, refreshing, snapshot])
+  }, [client, host, refreshing, snapshot, refreshNca])
 
   const tabTitle = useMobileHomeTabTitle()
   const title = t('home.tabs.usage', 'Usage')
@@ -150,6 +160,7 @@ export function MobileHomeUsageTab(props: {
       >
         <View style={styles.content}>
           {props.stats ? <MobileHomeStats stats={props.stats} first /> : null}
+          {!loading && nca ? <NcaUsageSection snapshot={nca} first={!props.stats} /> : null}
           {loading ? (
             <MobileStateView
               loading
@@ -161,7 +172,8 @@ export function MobileHomeUsageTab(props: {
               host={host}
               connected={connected}
               snapshot={snapshot}
-              first={!props.stats}
+              hasNca={!!nca}
+              first={!props.stats && !nca}
               onOpenAccounts={props.onOpenAccounts}
             />
           ) : (
@@ -196,6 +208,7 @@ function useShownAfter(active: boolean, delayMs: number): boolean {
 }
 
 function HostUsage(props: {
+  hasNca: boolean
   active: boolean
   host: HostProfile
   connected: boolean
@@ -228,6 +241,9 @@ function HostUsage(props: {
   }
   const sections = selectHomeUsageSections(props.snapshot)
   if (sections.length === 0) {
+    if (props.hasNca) {
+      return null
+    }
     return (
       <UsageEmpty
         message={t(

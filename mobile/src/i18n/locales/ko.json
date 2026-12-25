@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · 사용량",
+      "agentPlan": "AP · 에이전트 요금제",
+      "teamPlan": "TP · 팀 요금제",
+      "subscription": "구독 기간",
+      "today": "오늘",
+      "week": "이번 주",
+      "month": "이번 달",
+      "period": "현재 기간",
+      "tokensUsed": "사용한 토큰",
+      "tokenAmount": "토큰 {{amount}}개",
+      "signIn": "이 컴퓨터에서 NCA에 로그인하세요",
+      "unavailable": "사용량을 확인할 수 없습니다"
+    },
     "screen": {
       "agentLogin": "에이전트 자체 로그인 사용",
       "connecting": "호스트에 연결 중…",
@@ -2398,6 +2412,7 @@
         "description": "이 채팅의 계정 및 사용량 보기",
         "sharedAccount": "현재 공유 계정",
         "failed": "{{provider}} 사용량을 불러올 수 없습니다.",
+        "ncaDescription": "이 컴퓨터에서 현재 NCA 계정의 사용량 보기",
         "codexVersion": "이 Codex 버전은 사용량을 보고하지 않습니다. Codex를 업데이트하세요.",
         "apiKeyAuth": "API 키로는 Codex 사용량을 볼 수 없습니다. 사용량을 보려면 ChatGPT 계정으로 Codex에 로그인하세요.",
         "title": "{{provider}} 사용량",

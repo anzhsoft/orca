@@ -1,5 +1,19 @@
 {
   "accounts": {
+    "nca": {
+      "used": "NCA · 已用量",
+      "agentPlan": "AP · 代理方案",
+      "teamPlan": "TP · 團隊方案",
+      "subscription": "本訂閱週期",
+      "today": "今天",
+      "week": "本週",
+      "month": "本月",
+      "period": "目前週期",
+      "tokensUsed": "已用 Token",
+      "tokenAmount": "{{amount}} Token",
+      "signIn": "請在這台電腦上登入 NCA",
+      "unavailable": "暫時無法取得用量"
+    },
     "screen": {
       "agentLogin": "使用代理程式本身的登入資訊",
       "connecting": "正在連線至主機…",
@@ -2430,6 +2444,7 @@
         "description": "顯示此聊天的帳戶和用量",
         "sharedAccount": "目前共用的帳戶",
         "failed": "無法載入 {{provider}} 用量。",
+        "ncaDescription": "查看這台電腦上目前 NCA 帳號的用量",
         "codexVersion": "此版本的 Codex 不會回報用量。請更新 Codex。",
         "apiKeyAuth": "使用 API 金鑰時無法查看 Codex 用量。請使用 ChatGPT 帳戶登入 Codex 以查看用量。",
         "title": "{{provider}} 用量",

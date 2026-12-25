@@ -23,6 +23,7 @@ export function useMobileNativeChatSessionLane({
   client,
   pairedHostClient,
   hostId,
+  worktreeId,
   composerScopeKey,
   structured,
   resolution,
@@ -43,6 +44,7 @@ export function useMobileNativeChatSessionLane({
   client: RpcClient | null
   pairedHostClient: RpcClient | null
   hostId: string
+  worktreeId: string
   composerScopeKey?: string | null
   structured: boolean
   resolution: MobileNativeChatResolution | null
@@ -117,6 +119,7 @@ export function useMobileNativeChatSessionLane({
   const resolvedHostAppVersion =
     hostAppVersion ?? (client ? (readRuntimeStatusProbe(client)?.appVersion ?? null) : null)
   const structuredSession = useMobileStructuredAgentSession({
+    worktreeId,
     botChat,
     itemLink,
     client,

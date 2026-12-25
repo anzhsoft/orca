@@ -132,6 +132,7 @@ export type StructuredMobileSession = Omit<
   }
 
 export type MobileStructuredAgentSessionArgs = {
+  worktreeId?: string
   botChat?: boolean
   itemLink?: MobileSessionItemLink
   client: RpcClient | null

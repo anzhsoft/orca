@@ -689,6 +689,7 @@
     "accounts.minimaxCredentialsStatus",
     "accounts.minimaxSaveApiKey",
     "accounts.minimaxSaveSessionCookie",
+    "accounts.ncaUsage",
     "accounts.removeClaude",
     "accounts.removeCodex",
     "accounts.removeData",

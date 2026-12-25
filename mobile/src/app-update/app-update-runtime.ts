@@ -40,7 +40,7 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
     )
   }
   if (Platform.OS === 'ios') {
-    return appStoreUpdateSource
+    return process.env.EXPO_PUBLIC_ORCA_NCA_IOS === '1' ? null : appStoreUpdateSource
   }
   return null
 }

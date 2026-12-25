@@ -2,7 +2,7 @@
   <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
 </h1>
 
-> **NCA integration for macOS** · [Setup and usage / 安装与使用](docs/readme/NCA.md)
+> **NCA for macOS and iPhone** · [Mac 安装与使用](docs/readme/NCA.md) · [iPhone build / 一键编译](docs/readme/NCA.md#iphone-build--一键编译-iphone-版)
 >
 > Build this branch with your own NCA installation and account. The upstream Orca downloads below do not include this integration.
 

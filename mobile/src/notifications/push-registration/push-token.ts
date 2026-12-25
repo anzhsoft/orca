@@ -28,6 +28,9 @@ function toMobilePushToken(raw: { type: string; data: unknown }): MobilePushToke
 }
 
 export async function getDevicePushToken(): Promise<MobilePushToken | null> {
+  if (process.env.EXPO_PUBLIC_ORCA_NCA_IOS === '1') {
+    return null
+  }
   try {
     return toMobilePushToken(await Notifications.getDevicePushTokenAsync())
   } catch {
@@ -36,6 +39,9 @@ export async function getDevicePushToken(): Promise<MobilePushToken | null> {
 }
 
 export function addPushTokenListener(listener: (token: MobilePushToken) => void): () => void {
+  if (process.env.EXPO_PUBLIC_ORCA_NCA_IOS === '1') {
+    return () => {}
+  }
   try {
     const subscription = Notifications.addPushTokenListener((raw) => {
       const token = toMobilePushToken(raw)

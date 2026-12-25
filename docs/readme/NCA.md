@@ -1,4 +1,4 @@
-# NCA in Orca for macOS
+# NCA in Orca for macOS and iPhone
 
 This community branch connects Orca to an existing NCA installation through ACP. It provides native chats, model and reasoning controls, Bot support, and a local account usage row. It contains Orca source only. Each user needs access to NCA and their own sign-in.
 
@@ -53,6 +53,40 @@ Choose the Bot’s computer first, then select the project by name. Existing Bot
 ## Models and account usage / 模型和用量
 
 AP, TP and GW label Agent Plan, Team Plan and Gateway models. The underlying model IDs are unchanged. While NCA is detected and enabled, the Mac usage row queries the local NCA account through the app's CLI. The visible view refreshes about every two minutes and on opening the menu. It reports used AP and TP quota separately by period and currency. When only input and output counts are available it shows tokens. Account totals may include use outside Orca. No remaining balance or separate Gateway total is inferred.
+
+## iPhone build / 一键编译 iPhone 版
+
+This builds a standalone **NCA** Release app with its JavaScript included. It can coexist with the App Store version of Orca. Use your own Apple development team and pair the app with each Mac separately. The iPhone is a client. NCA runs on the selected Mac.
+
+在 Mac 上从本分支的 Git 克隆目录运行下列命令。只编译手机端时，无需先编译桌面端。准备完整的 Xcode 和 iOS SDK，在 Xcode → Settings → Apple Accounts 登录自己的开发者账号。已验证的环境为 Xcode 27.3、Node 24、pnpm 12.18.0、CocoaPods 1.17.0。确保 `node`、`pnpm`、`pod` 和 `xcodebuild` 都在 PATH 中。
+
+### Build with an existing profile / 使用已有签名
+
+把 `YOURTEAMID` 换成自己的 10 位 Apple Team ID。默认从本机 `/Applications/NCA.app` 读取图标。如果只在另一台 Mac 安装了 NCA，追加 `--icon /path/to/icon.icns` 或提供有权使用的方形 PNG。
+
+```sh
+node mobile/scripts/build-nca-ios.mjs --team YOURTEAMID
+```
+
+The script installs the locked mobile dependencies in a temporary directory, generates the native project, builds for an iPhone, verifies the signature and writes `mobile/dist/NCA.ipa`. It uses a team-specific bundle ID by default. Supply `--bundle-id` to keep a previous custom app's identity across updates. Keep the same ID and team to preserve your paired hosts. Choose a new `--output` path for a repeat build.
+
+### First installation / 首次安装到真机
+
+用数据线连接 iPhone，解锁并信任电脑。按 [Apple 说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)开启开发者模式。用 `xcrun devicectl list devices` 找到自己的 iPhone UDID，替换下面的两个占位符。
+
+```sh
+node mobile/scripts/build-nca-ios.mjs --team YOURTEAMID --device YOUR_IPHONE_UDID --register-device --install
+```
+
+- **`--register-device`** authorizes Xcode to register the specified iPhone with Apple and update signing resources. This may use an [annual device slot](https://developer.apple.com/help/account/devices/devices-overview/). 已有包含该设备的本地描述文件时，省略此选项。
+- **`--install`** installs the signed build on the named iPhone. It never installs on another connected phone. 构建脚本不会发布到 App Store、TestFlight 或 GitHub。请勿上传自己的 IPA、签名材料或配对码。
+- 如需保留临时工程排查问题，可加 `--keep-build`。查看全部参数用 `node mobile/scripts/build-nca-ios.mjs --help`。
+
+### Pairing and usage / 配对和用量
+
+先按下一节构建同一版本的主机和手机页面。在手机的 **NCA → 配对电脑** 中扫描每台 Mac 的二维码。手机首页「用量」、所选主机的「账户」和该主机的 NCA 聊天命令 `/usage` 都能查看已用量。前台可见时约每两分钟刷新，账户页可手动刷新。没有独立计费额度时显示已用 Token。
+
+Only phones paired directly with the selected host can read that host's NCA account totals, including through Orca Relay. Older hosts, delegated connections, and shared workspaces may not offer usage. This independent build does not receive the official app's remote push notifications or App Store updates. Use the in-app scanner for pairing.
 
 ## Mobile and remote hosts / 手机与远端
 

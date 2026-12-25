@@ -1,5 +1,7 @@
 # Orca Mobile
 
+For the standalone NCA iPhone app, see [Build and install / 一键编译与安装](../docs/readme/NCA.md#iphone-build--一键编译-iphone-版).
+
 React Native companion app for Orca. Monitor worktrees, view terminal output, and send commands from your phone.
 
 Local development uses two processes:

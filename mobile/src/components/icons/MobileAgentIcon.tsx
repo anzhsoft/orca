@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import type { ImageSourcePropType } from 'react-native'
-import { Terminal } from 'lucide-react-native'
+import { Bot, Terminal } from 'lucide-react-native'
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg'
 import { radii } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -100,6 +100,13 @@ export function MobileAgentIcon({ agentId, size = 16 }: { agentId: string; size?
   const colors = useMobileColors()
   if (agentId === 'claude' || agentId === 'claude-agent-teams') {
     return <ClaudeIcon size={size} />
+  }
+  if (agentId === 'nca') {
+    return process.env.EXPO_PUBLIC_ORCA_NCA_IOS === '1' ? (
+      <BundledIcon source={require('../../../assets/icon.png')} size={size} />
+    ) : (
+      <Bot size={size} color={colors.textPrimary} />
+    )
   }
   if (agentId === 'codex') {
     return <OpenAIIcon size={size} />

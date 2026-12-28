@@ -3203,6 +3203,11 @@
         "openSite": "{{site}} 열기 요청",
         "useTool": "{{tool}} 사용 요청"
       },
+      "allUsage": "모두 보기",
+      "collapseUsage": "접기",
+      "resetIn": "{{duration}} 후 초기화",
+      "resetUnknown": "초기화 시간 미확인",
+      "resetPending": "업데이트 대기 중",
       "moreWaiting": "{{count}}개 더 대기 중"
     }
   },

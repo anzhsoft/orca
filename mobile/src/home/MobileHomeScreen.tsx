@@ -58,7 +58,7 @@ export function MobileHomeScreen() {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const { tab, visitedTabs, selectTab } = useHomeTabs()
-  const data = useMobileHomeData({ readAllBotAsks: tab === 'bots' })
+  const data = useMobileHomeData({ readAllBotAsks: tab === 'bots' || tab === 'feed' })
   const signInFirst = startsWithSignIn(usePhoneAccountState())
   // A list that could not be read is empty too, but not proof that nothing is paired.
   const atStart = signInFirst && data.hostCatalogAuthoritative && data.hostCatalog.length === 0
@@ -237,6 +237,7 @@ export function MobileHomeScreen() {
                     bottomInset={spacing.xl}
                     agentHandlers={agentActions.handlers}
                     onSeeAllAgents={sessionsTab.seeAllAgents}
+                    onOpenUsage={() => selectTab('usage')}
                     onOpenBot={openBot}
                     onSeeAllBots={seeAllBots}
                     onSeeAllAsks={activityTab.seeAllAsks}

@@ -3203,6 +3203,11 @@
         "openSite": "想打开 {{site}}",
         "useTool": "想使用 {{tool}}"
       },
+      "allUsage": "查看全部",
+      "collapseUsage": "收起",
+      "resetIn": "{{duration}} 后重置",
+      "resetUnknown": "重置时间未知",
+      "resetPending": "等待更新",
       "moreWaiting": "还有 {{count}} 个在等你"
     }
   },

@@ -3288,6 +3288,11 @@
         "openSite": "Quer abrir {{site}}",
         "useTool": "Quer usar {{tool}}"
       },
+      "allUsage": "Ver tudo",
+      "collapseUsage": "Ver menos",
+      "resetIn": "Redefine em {{duration}}",
+      "resetUnknown": "Hora desconhecida",
+      "resetPending": "Aguardando",
       "moreWaiting": "Mais {{count}} aguardando"
     }
   },

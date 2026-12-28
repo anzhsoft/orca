@@ -7,6 +7,7 @@ import {
   NO_HOST_LIST_INPUT
 } from '../host-screen/catalog/host-list-queries'
 import { hostObserverOptions } from '../query/host-query'
+import { ncaUsageKey } from '../accounts/usage/nca-usage-cache'
 import { accountsSnapshotFamily, accountsSnapshotKey } from '../accounts/accounts-snapshot-stream'
 import { persistedHostQueryKey } from '../query/host-query-persistence'
 import { keepNativeHostQueries, nativeQueryStoreReady } from '../query/native-query-persistence'
@@ -105,6 +106,7 @@ export async function restoreHomeQueries(
       (hostId) =>
         keepNativeHostQueries(queryClient, hostId)?.restore(
           [
+            ncaUsageKey(hostId),
             persistedHostQueryKey(homeStatsQuery, homeStatsKey(hostId)),
             persistedHostQueryKey(homeWorktreeCountsQuery, homeWorktreeCountsKey(hostId)),
             // Stored for the Accounts page; read here so Home's own observer doesn't read it alone.

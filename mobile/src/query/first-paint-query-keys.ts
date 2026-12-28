@@ -1,3 +1,4 @@
+import { ncaUsageKey } from '../accounts/usage/nca-usage-cache'
 import type { QueryClient } from '@tanstack/react-query'
 import { normalizeExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import { accountsSnapshotFamily, accountsSnapshotKey } from '../accounts/accounts-snapshot-stream'
@@ -46,9 +47,10 @@ export function firstPaintQueryKeys(hostId: string, route: URL): PersistedHostQu
     return firstPaintTaskKeys(hostId)
   }
   if (screen === 'accounts') {
-    return [persistedHostQueryKey(accountsSnapshotFamily, accountsSnapshotKey(hostId))].filter(
-      (key) => key !== null
-    )
+    return [
+      ncaUsageKey(hostId),
+      persistedHostQueryKey(accountsSnapshotFamily, accountsSnapshotKey(hostId))
+    ].filter((key) => key !== null)
   }
   if (screen === 'new-workspace') {
     // The drawer's existing-workspace check and host labels.

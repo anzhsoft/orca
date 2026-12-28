@@ -315,7 +315,10 @@ function UsageCard(props: {
         ? card.subtitle
         : [card.email, card.subtitle].filter(Boolean).join(' · ')
   const windows = card.metered
-    ? resolveUsageWindowRows(card.limits, t, { showEmptyWindows: card.managedProvider })
+    ? resolveUsageWindowRows(card.limits, t, {
+        now: props.now,
+        showEmptyWindows: card.managedProvider && card.provider !== 'codex'
+      })
     : []
   return (
     <Pressable
@@ -366,6 +369,7 @@ function UsageCard(props: {
             usageWindow={windowRow.window}
             fetching={card.fetching}
             wide={windowRow.wide}
+            resetLabel={windowRow.resetLabel}
             now={props.now}
             reducedMotion={props.reducedMotion}
           />

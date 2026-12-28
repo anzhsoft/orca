@@ -17,10 +17,10 @@ import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { MobileBotAvatar } from '../bots/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
 import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
-import { FEED_ASKS_SHOWN, type FeedAsk } from './use-feed-asks'
+import type { FeedAsk } from './use-feed-asks'
 import { useOpenFeedAsk } from './use-open-feed-ask'
 
-// Enough to see what's running without pushing Computers off the first screen; Sessions has the rest.
+// When no actions are pending, show a short preview of running sessions.
 export const FEED_WORKING_SHOWN = 3
 const noToggle = () => {}
 
@@ -32,12 +32,7 @@ const noToggle = () => {}
 export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
   rows: readonly AgentListRow[]
   asks: readonly FeedAsk[]
-  /** Waiting items on bots beyond Feed's item-list fetch cap; Activity reads them on demand. */
   unfetchedAsks?: number
-  /** Waiting bots beyond the fetch cap without another line in `asks`. */
-  unfetchedBots?: number
-  /** Unread waiting-item counts per bot key, used to count hidden items on bots shown in `asks`. */
-  unfetchedItemsByBot?: ReadonlyMap<string, number>
   /** Some bot's asks are still being read, so an empty list doesn't mean nothing waits. */
   asksLoading: boolean
   hosts: readonly HostProfile[]
@@ -49,9 +44,9 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
   first: boolean
   now: number
   onSeeAll: () => void
-  /** Activity lists every ask; Feed shows the newest few. */
+  /** Fall back to Activity for any outstanding reads. */
   onSeeAllAsks: () => void
-  /** Home's bots, to group each bot's asks on one line. */
+  /** Used to identify the bot behind each chat. */
   bots: readonly HomeBotRow[]
 }) {
   const t = useMobileTranslation()
@@ -76,7 +71,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
       feedPlace
     />
   )
-  const { openAsk, openBotLine } = useOpenFeedAsk(props.handlers.onOpen)
+  const { openAsk } = useOpenFeedAsk(props.handlers.onOpen)
   const askRow = (line: FeedAskRow) => {
     const age = formatTimeAgo(line.at, props.now, t)
     if (line.kind === 'agent') {
@@ -98,7 +93,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
       )
     }
     const { bot } = line
-    const botChat = line.more === 0 && line.first.kind === 'agent' ? line.first.row : undefined
+    const botChat = line.first.kind === 'agent' ? line.first.row : undefined
     return (
       <MobileHomeFeedAskRow
         key={line.key}
@@ -115,15 +110,13 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
         age={age}
         agent={botChat}
         handlers={props.handlers}
-        // Several asks: the bot's Items list, where all of them are; one: straight to it.
-        onPress={() => openBotLine(line)}
+        onPress={() => openAsk(line.first)}
       />
     )
   }
-  const lines = feedAskRows(asks, props.bots, props.unfetchedItemsByBot)
-  const shownLines = lines.slice(0, FEED_ASKS_SHOWN)
+  const shownLines = feedAskRows(asks, props.bots, undefined, true)
   const totalAsks = asks.length + (props.unfetchedAsks ?? 0)
-  const moreAsks = lines.length - shownLines.length + (props.unfetchedBots ?? 0)
+  const moreAsks = props.asksLoading ? 0 : (props.unfetchedAsks ?? 0)
   const showNeedsYou = shownLines.length > 0 || (totalAsks > 0 && !props.asksLoading)
   const moreWorking = working.length - FEED_WORKING_SHOWN
   if (props.pending) {
@@ -158,7 +151,7 @@ export const MobileHomeFeedAgents = memo(function MobileHomeFeedAgents(props: {
       ) : working.length === 0 && !props.asksLoading ? (
         <Text style={styles.calm}>{t('home.feed.nothingNeedsYou', 'Nothing needs you')}</Text>
       ) : null}
-      {working.length > 0 ? (
+      {!showNeedsYou && working.length > 0 ? (
         <>
           <MobileHomeSectionHeading
             prominent

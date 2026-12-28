@@ -3203,6 +3203,11 @@
         "openSite": "{{site}} を開こうとしています",
         "useTool": "{{tool}} を使おうとしています"
       },
+      "allUsage": "すべて表示",
+      "collapseUsage": "折りたたむ",
+      "resetIn": "{{duration}} 後にリセット",
+      "resetUnknown": "リセット時間不明",
+      "resetPending": "更新待ち",
       "moreWaiting": "あと {{count}} 件が待機中"
     }
   },

@@ -25,6 +25,20 @@ function period(value: NcaUsedAmount, t: Translate): string {
   }
 }
 
+export function formatNcaValue(v: NcaUsedAmount, locale: string, t: Translate): string {
+  return v.unit === 'quota'
+    ? v.amount.toLocaleString(locale, {
+        style: 'currency',
+        currency: v.currency,
+        currencyDisplay: 'code',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: v.amount > 0 && v.amount < 0.01 ? 8 : 2
+      })
+    : t('accounts.nca.tokenAmount', '{{amount}} tokens', {
+        amount: v.amount.toLocaleString(locale)
+      })
+}
+
 function rows(values: NcaUsedAmount[], locale: string, t: Translate) {
   const occurrences = new Map<string, number>()
   return values.map((v) => {
@@ -36,18 +50,7 @@ function rows(values: NcaUsedAmount[], locale: string, t: Translate) {
     const id = v.unit === 'tokens' ? `${v.plan}-tokens` : `${v.plan}-${v.currency}-${v.period}`
     const n = occurrences.get(id) ?? 0
     occurrences.set(id, n + 1)
-    const value =
-      v.unit === 'quota'
-        ? v.amount.toLocaleString(locale, {
-            style: 'currency',
-            currency: v.currency,
-            currencyDisplay: 'code',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: v.amount > 0 && v.amount < 0.01 ? 8 : 2
-          })
-        : t('accounts.nca.tokenAmount', '{{amount}} tokens', {
-            amount: v.amount.toLocaleString(locale)
-          })
+    const value = formatNcaValue(v, locale, t)
     return (
       <ListRow
         key={`${id}-${n}`}

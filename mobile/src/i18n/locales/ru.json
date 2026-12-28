@@ -3495,6 +3495,11 @@
         "openSite": "Хочет открыть {{site}}",
         "useTool": "Хочет использовать {{tool}}"
       },
+      "allUsage": "Показать все",
+      "collapseUsage": "Свернуть",
+      "resetIn": "Сброс через {{duration}}",
+      "resetUnknown": "Время неизвестно",
+      "resetPending": "Ждём обновления",
       "moreWaiting": "Ещё в ожидании: {{count}}"
     }
   },

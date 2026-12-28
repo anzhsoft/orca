@@ -3287,6 +3287,11 @@
         "openSite": "想開啟 {{site}}",
         "useTool": "想使用 {{tool}}"
       },
+      "allUsage": "查看全部",
+      "collapseUsage": "收合",
+      "resetIn": "{{duration}} 後重設",
+      "resetUnknown": "重設時間未知",
+      "resetPending": "等待更新",
       "moreWaiting": "還有 {{count}} 個在等你"
     }
   },

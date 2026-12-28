@@ -3209,6 +3209,11 @@
         "openSite": "Möchte {{site}} öffnen",
         "useTool": "Möchte {{tool}} verwenden"
       },
+      "allUsage": "Alle anzeigen",
+      "collapseUsage": "Weniger",
+      "resetIn": "Reset in {{duration}}",
+      "resetUnknown": "Reset-Zeit unbekannt",
+      "resetPending": "Warte auf Update",
       "moreWaiting": "Noch {{count}} wartend"
     }
   },

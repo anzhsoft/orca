@@ -22,6 +22,7 @@ import { MobileHomeHostList } from '../MobileHomeHostList'
 import { MobileHomeAppMoveBanner } from '../MobileHomeAppMoveBanner'
 import { FeedSkeletonRows } from './FeedSkeletonRows'
 import { FEED_WORKING_SHOWN, MobileHomeFeedAgents } from '../MobileHomeFeedAgents'
+import { FeedUsage, useFeedUsage } from './FeedUsage'
 import { MobileHomeBotStrip } from '../bots/MobileHomeBotStrip'
 import {
   recordFeedPreviewLayout,
@@ -35,10 +36,11 @@ import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeade
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { FeedSearch, type FeedSearchProps } from '../search/FeedSearch'
 
-/** Home's first tab: the bots strip, what needs you and what's working, then the computers. */
+/** Home's first tab: bots, usage, computers, then actionable items. */
 export function MobileHomeFeedTab(
   props: FeedSearchProps & {
     bottomInset: number
+    onOpenUsage: () => void
     onSeeAllAgents: () => void
     onSeeAllBots: () => void
     onSeeAllAsks: () => void
@@ -54,6 +56,7 @@ export function MobileHomeFeedTab(
   const t = useMobileTranslation()
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const { data } = props
+  const usage = useFeedUsage(data, props.active)
   const [refreshing, setRefreshing] = useState(false)
   const animate = useFeedMotion(props.active)
   const tabTitle = useMobileHomeTabTitle()
@@ -76,11 +79,10 @@ export function MobileHomeFeedTab(
   // Each section settles once per launch; a later refresh or reconnect never brings placeholders back.
   const botsDone = useLatch(catalogIn && data.bots.firstListed)
   const activeDone = useLatch(catalogIn && !data.activePending)
-  const { asks, askingBotIds, unfetchedAsks, unfetchedBots, unfetchedItemsByBot, loading } =
-    data.needsYou
+  const { asks, askingBotIds, unfetchedAsks, loading } = data.needsYou
   const asksLoading = !botsDone || loading
   // Ready chats render immediately without waiting on bot item reads; FeedSection keeps its last
-  // settled height until bot asks also settle (or the wait ends) so Computers never jumps twice.
+  // settled height until bot asks also settle (or the wait ends) to avoid moving the list twice.
   const hasReadyContent =
     asks.length > 0 || data.activeAgents.some((row) => rowWorks(row, data.agentList.now))
   const waitOver = useWaitOver(activeDone, ASKS_WAIT_MS)
@@ -139,9 +141,8 @@ export function MobileHomeFeedTab(
   // Pull to refresh reads every connected computer's agents, workspaces, and bots again.
   const refresh = () => {
     setRefreshing(true)
-    void data.refreshFeed().finally(() => setRefreshing(false))
+    void Promise.all([data.refreshFeed(), usage.refresh()]).finally(() => setRefreshing(false))
   }
-  const hasBots = botsTotal > 0 || botPlaceholders > 0
   return (
     <>
       {header}
@@ -174,29 +175,8 @@ export function MobileHomeFeedTab(
                 onOpen={props.onOpenBot}
               />
             </FeedSection>
-            <FeedSection
-              hold={!agentsDone}
-              reserve={asksSettled ? undefined : agentsHeight}
-              onHeight={asksSettled ? recordAgentsHeight : undefined}
-              bleed
-            >
-              <MobileHomeFeedAgents
-                rows={data.activeAgents}
-                pending={!agentsDone}
-                placeholder={activePlaceholder}
-                hosts={data.sortedHosts}
-                handlers={props.agentHandlers}
-                first={!hasBots}
-                onSeeAll={props.onSeeAllAgents}
-                asks={asks}
-                unfetchedAsks={unfetchedAsks}
-                unfetchedBots={unfetchedBots}
-                unfetchedItemsByBot={unfetchedItemsByBot}
-                asksLoading={asksLoading}
-                now={data.agentList.now}
-                onSeeAllAsks={props.onSeeAllAsks}
-                bots={data.bots.rows}
-              />
+            <FeedSection>
+              <FeedUsage usage={usage} stats={data.stats} onOpen={props.onOpenUsage} />
             </FeedSection>
             <FeedSection bleed>
               <MobileHomeHostList
@@ -215,11 +195,12 @@ export function MobileHomeFeedTab(
                   )
                 }
                 autoConnectHostIds={data.autoConnectHostIds}
-                first={false}
+                first
                 hostAttempts={data.hostAttempts}
                 hostLastConnected={data.hostLastConnected}
                 hostConnections={data.hostConnections}
                 hosts={data.sortedHostCatalog}
+                selectedHostId={usage.host?.id}
                 hostStates={data.hostStates}
                 needsYouByHost={data.needsYouByHost}
                 worktreeInfo={data.worktreeInfo}
@@ -228,6 +209,28 @@ export function MobileHomeFeedTab(
                 onRemove={props.onRemoveHost}
                 now={data.agentList.now}
                 onPairDesktop={props.onPairDesktop}
+              />
+            </FeedSection>
+            <FeedSection
+              hold={!agentsDone}
+              reserve={asksSettled ? undefined : agentsHeight}
+              onHeight={asksSettled ? recordAgentsHeight : undefined}
+              bleed
+            >
+              <MobileHomeFeedAgents
+                rows={data.activeAgents}
+                pending={!agentsDone}
+                placeholder={activePlaceholder}
+                hosts={data.sortedHosts}
+                handlers={props.agentHandlers}
+                first
+                onSeeAll={props.onSeeAllAgents}
+                asks={asks}
+                unfetchedAsks={unfetchedAsks}
+                asksLoading={asksLoading}
+                now={data.agentList.now}
+                onSeeAllAsks={props.onSeeAllAsks}
+                bots={data.bots.rows}
               />
             </FeedSection>
             <FeedSection>

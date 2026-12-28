@@ -15,7 +15,8 @@ export type FeedAskRow =
 export function feedAskRows(
   asks: readonly FeedAsk[],
   bots: readonly HomeBotRow[],
-  unfetchedItemsByBot?: ReadonlyMap<string, number>
+  unfetchedItemsByBot?: ReadonlyMap<string, number>,
+  separateItems = false
 ): FeedAskRow[] {
   const botById = new Map(
     bots.flatMap((bot): [string, ActivityBotRow][] =>
@@ -35,6 +36,10 @@ export function feedAskRows(
       if (ask.kind === 'agent') {
         rows.push({ kind: 'agent', key: ask.key, at: ask.at, ask })
       }
+      continue
+    }
+    if (separateItems) {
+      rows.push({ kind: 'bot', key: ask.key, at: ask.at, bot, first: ask, more: 0 })
       continue
     }
     const group = byBot.get(bot.bot.id)

@@ -1139,6 +1139,11 @@
         "openSite": "Wants to open {{site}}",
         "useTool": "Wants to use {{tool}}"
       },
+      "allUsage": "View all",
+      "collapseUsage": "Show less",
+      "resetIn": "Resets in {{duration}}",
+      "resetUnknown": "Reset time unavailable",
+      "resetPending": "Awaiting update",
       "moreWaiting": "{{count}} more waiting"
     }
   },

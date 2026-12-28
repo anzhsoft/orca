@@ -2,13 +2,17 @@ import { StyleSheet, Text, View } from 'react-native'
 import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { formatHomeAgentTime, type HomeStatsSummary } from '../stats/home-stats-total'
-import { spacing } from '../theme/mobile-theme'
+import { spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { homeListStylesSheet } from './home-list-styles'
 import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
 
 /** "Your stats": totals across every paired desktop that has answered, in one row of three. */
-export function MobileHomeStats(props: { stats: HomeStatsSummary; first: boolean }) {
+export function MobileHomeStats(props: {
+  stats: HomeStatsSummary
+  first: boolean
+  compact?: boolean
+}) {
   const t = useMobileTranslation()
   const homeListStyles = useThemedStyles(homeListStylesSheet)
   const styles = useThemedStyles(stylesSheet)
@@ -32,14 +36,26 @@ export function MobileHomeStats(props: { stats: HomeStatsSummary; first: boolean
   ]
   return (
     <>
-      <MobileHomeSectionHeading title={t('home.stats.heading', 'Your stats')} first={props.first} />
+      {!props.compact ? (
+        <MobileHomeSectionHeading
+          title={t('home.stats.heading', 'Your stats')}
+          first={props.first}
+        />
+      ) : null}
       <View style={[homeListStyles.group, styles.row]}>
+        {props.compact ? (
+          <Text style={styles.statsTitle}>{t('home.stats.heading', 'Your stats')}</Text>
+        ) : null}
         {cells.map((cell, index) => (
           <View
             key={cell.key}
             accessible
             accessibilityLabel={`${cell.label}, ${cell.value}`}
-            style={[styles.cell, index > 0 && styles.divided]}
+            style={[
+              styles.cell,
+              props.compact && styles.compact,
+              (props.compact || index > 0) && styles.divided
+            ]}
           >
             <Text style={styles.value} numberOfLines={1}>
               {cell.value}
@@ -65,6 +81,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingBottom: 12,
     paddingHorizontal: spacing.sm
   },
+  statsTitle: {
+    ...type.footnote,
+    color: colors.textPrimary,
+    fontWeight: '600',
+    alignSelf: 'center',
+    marginHorizontal: spacing.md,
+    maxWidth: '23%'
+  },
+  compact: { paddingTop: spacing.xsm, paddingBottom: spacing.xsm, paddingHorizontal: spacing.xxs },
   divided: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.separator },
   value: {
     fontSize: 20,

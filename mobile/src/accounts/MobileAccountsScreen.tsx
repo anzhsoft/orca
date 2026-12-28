@@ -237,7 +237,7 @@ export function MobileAccountsScreen() {
                   limits={sysUsage.limits}
                   now={now}
                   isFetching={sysUsage.isFetching}
-                  showEmptyWindows
+                  showEmptyWindows={provider !== 'codex'}
                 />
               ) : undefined
             }
@@ -284,7 +284,7 @@ export function MobileAccountsScreen() {
                         limits={usage}
                         now={now}
                         isFetching={isFetching}
-                        showEmptyWindows
+                        showEmptyWindows={provider !== 'codex'}
                       />
                       {usage ? <UsageStatusNote limits={usage} /> : null}
                     </>

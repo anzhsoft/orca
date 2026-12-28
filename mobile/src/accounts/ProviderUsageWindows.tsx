@@ -23,7 +23,7 @@ export function ProviderUsageWindows({
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const rows = resolveUsageWindowRows(limits, t, { showEmptyWindows })
+  const rows = resolveUsageWindowRows(limits, t, { showEmptyWindows, now })
   if (rows.length === 0 && limits?.prepaidBalance) {
     return <ProviderBalanceRows balance={limits.prepaidBalance} />
   }
@@ -38,7 +38,7 @@ export function ProviderUsageWindows({
             usedPercent={bar.usedPercent}
             unavailable={bar.unavailable}
             loading={bar.loading}
-            resetText={getWindowResetLabel(row.window, now)}
+            resetText={row.resetLabel ? null : getWindowResetLabel(row.window, now)}
             wideLabel={row.wide}
             style={row.wide ? styles.wideWindow : styles.window}
           />

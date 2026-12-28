@@ -1,3 +1,7 @@
+import {
+  formatResetDuration,
+  validResetAt
+} from '../../../../src/shared/agent-usage/rate-limits/rate-limit-reset-format'
 import { formatWindowLabel } from '../../../../src/shared/agent-usage/rate-limits/rate-limit-window-label'
 import {
   getUsageWindowSections,
@@ -27,6 +31,7 @@ export type UsageWindowRow = {
   label: string
   window: RateLimitWindow | null
   wide: boolean
+  resetLabel?: boolean
 }
 
 function formatWindowLength(minutes: number, t: Translate): string {
@@ -73,11 +78,24 @@ function getWindowLabel(
   )
 }
 
+function codexResetLabel(window: RateLimitWindow, now: number, t: Translate): string {
+  const at = validResetAt(window.resetsAt)
+  if (!at) {
+    return window.resetDescription || t('home.feed.resetUnknown', 'Reset time unavailable')
+  }
+  const left = at - now
+  if (left <= 0) {
+    return t('home.feed.resetPending', 'Awaiting update')
+  }
+  const duration = left < 60000 ? '<1m' : formatResetDuration(left).replaceAll(' ', '')
+  return t('home.feed.resetIn', 'Resets in {{duration}}', { duration })
+}
+
 /** Resolve the ordered usage bars desktop shows for a provider, shared by Accounts and Home Usage. */
 export function resolveUsageWindowRows(
   limits: ProviderRateLimits | null,
   t: Translate,
-  options: { showEmptyWindows?: boolean } = {}
+  options: { showEmptyWindows?: boolean; now?: number } = {}
 ): UsageWindowRow[] {
   const showEmptyWindows =
     options.showEmptyWindows === true && (!limits || !hasWindowsOrPrepaidBalance(limits))
@@ -91,6 +109,20 @@ export function resolveUsageWindowRows(
     const name = section.kind === 'bucket' ? `bucket:${section.name}` : section.kind
     const occurrence = seen.get(name) ?? 0
     seen.set(name, occurrence + 1)
+    if (
+      limits?.provider === 'codex' &&
+      section.kind === 'weekly' &&
+      section.window &&
+      options.now !== undefined
+    ) {
+      return {
+        key: `${name}:${occurrence}`,
+        label: codexResetLabel(section.window, options.now, t),
+        window: section.window,
+        wide: true,
+        resetLabel: true
+      }
+    }
     return {
       key: `${name}:${occurrence}`,
       label: getWindowLabel(section, poolLabels, t),

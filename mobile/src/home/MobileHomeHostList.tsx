@@ -1,6 +1,6 @@
-import { ChevronRight, Plus, Trash2 } from 'lucide-react-native'
+import { ChevronRight, Trash2 } from 'lucide-react-native'
 import { memo, useCallback, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, Text, useWindowDimensions, View } from 'react-native'
 import { DisclosureChevron } from '../components/list/DisclosureChevron'
 import { SwipeRowActions } from '../components/list/SwipeRowActions'
 import { Presence } from '../components/motion/AutoHeight'
@@ -26,6 +26,7 @@ const AWAY_AFTER_MS = 24 * 60 * 60_000
 type MobileHomeHostListProps = {
   autoConnectHostIds: string[]
   first: boolean
+  selectedHostId?: string
   hostAttempts: Record<string, number>
   hostLastConnected: Record<string, number | null>
   hostConnections: HomeHostConnections
@@ -61,7 +62,11 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
   const active: HostCatalogEntry[] = []
   const away: HostCatalogEntry[] = []
   for (const host of props.hosts) {
-    if (props.now - lastSeen(host) > AWAY_AFTER_MS && props.hostStates[host.id] !== 'connected') {
+    if (
+      host.id !== props.selectedHostId &&
+      props.now - lastSeen(host) > AWAY_AFTER_MS &&
+      props.hostStates[host.id] !== 'connected'
+    ) {
       away.push(host)
     } else {
       active.push(host)
@@ -69,7 +74,15 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
   }
   // One row needs no fold, and a list with nothing else would hide every computer.
   const folds = away.length > 1 && active.length > 0
-  const shown = folds ? active : props.hosts
+  const [showAll, setShowAll] = useState(false)
+  // Leave space for two pending items above the search and navigation bars.
+  const previewCount = useWindowDimensions().height < 880 ? 1 : 2
+  const available = folds ? active : props.hosts
+  const selected = available.find((h) => h.id === props.selectedHostId)
+  const ordered = selected
+    ? [selected, ...available.filter((h) => h.id !== selected.id)]
+    : available
+  const shown = showAll ? ordered : ordered.slice(0, previewCount)
   const row = (host: HostCatalogEntry, folded = false) => (
     <MobileHomeHostRow
       key={host.id}
@@ -93,6 +106,11 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
         prominent
         title={t('home.listHeader.computersHeading', 'Computers')}
         first={props.first}
+        aside={t('home.computers.pairComputer', 'Pair a computer')}
+        onAsidePress={props.onPairDesktop}
+        count={ordered.length > previewCount ? ordered.length : undefined}
+        expanded={ordered.length > previewCount ? showAll : undefined}
+        onToggle={ordered.length > previewCount ? () => setShowAll(!showAll) : undefined}
       />
       {props.placeholderHidden ? props.placeholder : null}
       {shown.map((host) => row(host))}
@@ -118,16 +136,6 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
         </>
       ) : null}
       {props.placeholderHidden ? null : props.placeholder}
-      <Pressable
-        accessibilityRole="button"
-        onPress={props.onPairDesktop}
-        style={({ pressed }) => [homeListStyles.row, styles.pair, pressed && styles.pressed]}
-      >
-        <View style={[homeListStyles.status, styles.pairLane]}>
-          <Plus size={16} color={colors.accentBlue} strokeWidth={2.4} />
-        </View>
-        <Text style={styles.pairText}>{t('home.computers.pairComputer', 'Pair a computer')}</Text>
-      </Pressable>
     </>
   )
 }
@@ -225,6 +233,5 @@ const stylesSheet = themedStyleSheet((colors) => ({
     fontVariant: ['tabular-nums']
   },
   // Opaque, so Remove stays hidden until the row slides.
-  swipeCell: { backgroundColor: colors.groupedPage },
-  pairText: { ...type.rowTitle, color: colors.accentBlue }
+  swipeCell: { backgroundColor: colors.groupedPage }
 }))
